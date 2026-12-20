@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>আমার জীবন ২০২৭ - জীবনকাহিনি ও পরিবার</title>
+  <meta name="description" content="নাম, পরিবারের তথ্য, ঠিকানা, ছবি এবং জীবনকাহিনি সাজিয়ে রাখার ওয়েবসাইট।">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f5f9;
+      margin: 0;
+      padding: 16px;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    header {
+      background: #0f766e;
+      color: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 24px; }
+    header p { margin: 0; font-size: 14px; opacity: 0.9; }
+    .card {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 10px 0 4px;
+      font-size: 14px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      margin-top: 14px;
+      width: 100%;
+      padding: 12px;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .entry {
+      border-left: 4px solid #0f766e;
+      padding-left: 12px;
+      margin-bottom: 14px;
+    }
+    .entry img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: block;
+    }
+    .meta {
+      font-size: 13px;
+      color: #475569;
+      margin: 4px 0;
+    }
+    .del-btn {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 13px;
+      background: #dc2626;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>আমার জীবন ২০২৭</h1>
+      <p>নিজের ও পরিবারের তথ্য, ছবি এবং জীবনকাহিনি</p>
+    </header>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:18px;">নতুন তথ্য যোগ করুন</h2>
+      <form id="storyForm">
+        <label for="name">নাম</label>
+        <input type="text" id="name" placeholder="নাম লিখুন" required>
+
+        <label for="family">পরিবারের নাম</label>
+        <input type="text" id="family" placeholder="পরিবারের নাম লিখুন">
+
+        <label for="address">ঠিকানা</label>
+        <input type="text" id="address" placeholder="গ্রাম, থানা, জেলা">
+
+        <label for="story">জীবনকাহিনি</label>
+        <textarea id="story" placeholder="গল্প বা স্মৃতি লিখুন" required></textarea>
+
+        <label for="photo">ছবি (ঐচ্ছিক)</label>
+        <input type="file" id="photo" accept="image/*">
+
+        <button type="submit">সেভ করুন</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:18px;">সংরক্ষিত জীবনকাহিনি</h2>
+      <div id="storyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'amar_jibon_2027_stories';
+    const form = document.getElementById('storyForm');
+    const list = document.getElementById('storyList');
+
+    function getStories() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveStories(stories) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderStories() {
+      const stories = getStories();
+      if (stories.length === 0) {
+        list.innerHTML = '<p class="meta">এখনো কোনো তথ্য যোগ করা হয়নি।</p>';
+        return;
+      }
+      list.innerHTML = stories.map((item, index) => `
+        <div class="entry">
+          <strong>${escapeHtml(item.name)}</strong>
+          ${item.family ? `<div class="meta">পরিবার: ${escapeHtml(item.family)}</div>` : ''}
+          ${item.address ? `<div class="meta">ঠিকানা: ${escapeHtml(item.address)}</div>` : ''}
+          <p>${escapeHtml(item.story)}</p>
+          ${item.photo ? `<img src="${item.photo}" alt="ছবি">` : ''}
+          <button type="button" class="del-btn" onclick="deleteStory(${index})">মুছে ফেলুন</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteStory(index) {
+      const stories = getStories();
+      stories.splice(index, 1);
+      saveStories(stories);
+      renderStories();
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const family = document.getElementById('family').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const story = document.getElementById('story').value.trim();
+      const photoFile = document.getElementById('photo').files[0];
+
+      const addEntry = (photoData) => {
+        const stories = getStories();
+        stories.unshift({ name, family, address, story, photo: photoData });
+        saveStories(stories);
+        form.reset();
+        renderStories();
+      };
+
+      if (photoFile) {
+        const reader = new FileReader();
+        reader.onload = () => addEntry(reader.result);
+        reader.readAsDataURL(photoFile);
+      } else {
+        addEntry('');
+      }
+    });
+
+    renderStories();
+  </script>
+</body>
+</html>
